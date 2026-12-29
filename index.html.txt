@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeCalm — Smart Home, Salary & Deals Super-App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --card: #FFFFFF;
+      --ink: #162420;
+      --muted: #5C6B66;
+      --primary: #1B3B32;
+      --sage: #4A7C6F;
+      --sage-soft: #E8F1EE;
+      --gold: #C89D46;
+      --gold-soft: #FAF2E0;
+      --danger: #C0392B;
+      --danger-soft: #FDECEA;
+      --border: #E5E3DC;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(27, 59, 50, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--primary); }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 1.05rem;
+    }
+    .badge-pro {
+      background: var(--gold-soft); color: #8A6518;
+      border: 1px solid #EBD49E;
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #D5AA52, #B88B32); color: #fff; }
+    .btn-soft { background: var(--sage-soft); color: var(--primary); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--ink); }
+    .container { max-width: 1080px; margin: 0 auto; padding: 18px 16px; }
+    .ticker {
+      background: var(--primary); color: #E8F1EE;
+      font-size: 0.78rem; padding: 8px 14px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; display: inline-block; margin-right: 6px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h2, .card h3 { color: var(--primary); margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .kpi { font-size: 1.7rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .kpi.danger { color: var(--danger); }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+    }
+    .tab {
+      white-space: nowrap; padding: 9px 14px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border);
+      font-weight: 600; font-size: 0.84rem; color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .input-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 10px 0; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); font: inherit; font-size: 0.9rem; background: #FAF9F6;
+    }
+    .alert-box {
+      background: var(--danger-soft); border: 1px solid #F5C2BE; color: var(--danger);
+      padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; margin-top: 10px;
+    }
+    .ok-box {
+      background: var(--sage-soft); border: 1px solid #C8DDD6; color: var(--primary);
+      padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; margin-top: 10px;
+    }
+    .deal-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      background: #FCFBF8; display: flex; flex-direction: column; gap: 8px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--sage-soft); color: var(--primary);
+    }
+    .pill.gold { background: var(--gold-soft); color: #8A6518; }
+    .pill.fast { background: #E6F4FF; color: #0B5394; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .ad-box {
+      border: 1px dashed #D3CBB8; background: #FBF9F2;
+      border-radius: 12px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 14px; font-size: 0.82rem; color: var(--muted);
+    }
+    .breath-circle {
+      width: 140px; height: 140px; border-radius: 50%;
+      margin: 16px auto; background: var(--sage-soft);
+      border: 6px solid var(--sage);
+      display: grid; place-items: center; font-weight: 800; color: var(--primary);
+      transition: transform 3.8s ease-in-out;
+    }
+    .breath-circle.expand { transform: scale(1.18); }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 28, 24, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; max-width: 520px; width: 100%;
+      padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      background: var(--primary); color: #fff;
+      padding: 12px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🏡</div>
+      <span>HomeCalm</span>
+      <span class="badge-pro" id="proStatusBadge">FREE</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-soft" onclick="playAudioTour()" title="Audio Tour">▶ 30s Tour</button>
+      <button class="btn btn-outline" onclick="switchTab('settings')" title="Notifications & Owner Setup">⚙️</button>
+      <button class="btn btn-gold" onclick="openPricing()">Upgrade Pro</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Viral Community Ticker -->
+    <div class="ticker">
+      <span><span class="dot"></span><strong id="activeUsers">2,418</strong> households tracking budgets, expiry & deals live right now</span>
+      <span style="opacity:0.85;">Save avg. $140/mo</span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="tab" data-tab="salary" onclick="switchTab('salary')">Salary X-Ray & Bills</button>
+      <button class="tab" data-tab="deals" onclick="switchTab('deals')">USA Deals & Compare</button>
+      <button class="tab" data-tab="expiry" onclick="switchTab('expiry')">Pantry / Fridge / Med Expiry</button>
+      <button class="tab" data-tab="calm" onclick="switchTab('calm')">Routines & Calm Timer</button>
+      <button class="tab" data-tab="settings" onclick="switchTab('settings')">Notifications & Owner Setup</button>
+    </div>
+
+    <!-- 1. DASHBOARD -->
+    <section id="sec-dashboard" class="section active">
+      <div class="grid grid-3" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="muted">Daily Calm Progress</div>
+          <div class="kpi" id="kpiCalm">67%</div>
+          <div class="muted">Keep going — 12 day streak 🔥</div>
+        </div>
+        <div class="card">
+          <div class="muted">Verified Net Savings</div>
+          <div class="kpi" id="kpiSavings">$1,180</div>
+          <div class="muted" id="kpiSavingsNote">After bills & extra charges</div>
+        </div>
+        <div class="card">
+          <div class="muted">Expiring Soon (≤ 2 Days)</div>
+          <div class="kpi danger" id="kpiExpiryCount">2</div>
+          <div class="muted">Tap Pantry tab for recipes</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Quick Start — Verify Your Salary</h3>
+          <p class="muted">Enter your expected vs. actual bank credit to detect hidden deductions immediately.</p>
+          <div class="input-row">
+            <input type="text" id="userNameInput" placeholder="Your name (e.g., Alex)" />
+            <input type="tel" id="userPhoneInput" placeholder="+1 Mobile Number" />
+          </div>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Profile & Continue</button>
+        </div>
+
+        <div class="card">
+          <h3>Upgrade to HomeCalm Pro</h3>
+          <p class="muted">Zero ads, 2-day advance expiry alerts, extra-charge detector & priority USA deals.</p>
+          <div style="margin:12px 0; font-weight:700; color:var(--primary);">
+            Monthly: $14.99 &nbsp;•&nbsp; Yearly: $149.99 (Save 17%)
+          </div>
+          <button class="btn btn-gold" onclick="openPricing()">View Pro Plans (Paddle)</button>
+        </div>
+      </div>
+
+      <!-- Non-intrusive Free-Tier Ad -->
+      <div class="ad-box" id="freeAdBanner">
+        <span><strong>Sponsored:</strong> Compare top-rated USA grocery & meal delivery deals inside the Deals tab.</span>
+        <button class="btn btn-outline" onclick="openPricing()" style="padding:5px 10px; font-size:0.76rem;">Remove Ads</button>
+      </div>
+    </section>
+
+    <!-- 2. SALARY X-RAY & BILLS -->
+    <section id="sec-salary" class="section">
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Salary X-Ray & Deduction Alert</h2>
+        <p class="muted">Compare what you were promised vs. what actually hit your bank account.</p>
+        <div class="input-row">
+          <div>
+            <label class="muted">Expected Monthly Salary ($)</label>
+            <input type="number" id="salExpected" value="4200" />
+          </div>
+          <div>
+            <label class="muted">Actual Bank Credit ($)</label>
+            <input type="number" id="salActual" value="3850" />
+          </div>
+          <div>
+            <label class="muted">Total Monthly Bills ($)</label>
+            <input type="number" id="salBills" value="1850" />
+          </div>
+          <div>
+            <label class="muted">Dining / Extra Charges ($)</label>
+            <input type="number" id="salExtra" value="820" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="runSalaryXRay()">Analyze Salary & Savings</button>
+        <div id="salaryAlertResult"></div>
+      </div>
+
+      <div class="card">
+        <h3>Bills & Documents Vault</h3>
+        <div class="item-row">
+          <div><strong>Electricity Bill</strong><div class="muted">Due in 3 days • Auto-reminder active</div></div>
+          <strong>$142.00</strong>
+        </div>
+        <div class="item-row">
+          <div><strong>Internet & Mobile Plan</strong><div class="muted">Due in 7 days • Check extra fees</div></div>
+          <strong>$95.00</strong>
+        </div>
+        <div class="item-row">
+          <div><strong>Home / Auto Insurance</strong><div class="muted">Renewal doc verified</div></div>
+          <strong>$188.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. USA DEALS & COMPARE -->
+    <section id="sec-deals" class="section">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>USA Deals, Fast Food & Appliances Compare</h2>
+            <p class="muted">Fastest delivery ETA, quality ratings, coupons & direct store checkout.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-soft" onclick="renderDeals('fast')">⚡ Fastest</button>
+            <button class="btn btn-soft" onclick="renderDeals('rating')">⭐ Top Rated</button>
+            <button class="btn btn-soft" onclick="renderDeals('savings')">💰 Best Savings</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-2" id="dealsGrid"></div>
+    </section>
+
+    <!-- 4. PANTRY / FRIDGE / MEDICINE EXPIRY -->
+    <section id="sec-expiry" class="section">
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Pantry, Fridge & Medicine Expiry Tracker</h2>
+        <p class="muted">Get 2-day advance alerts, recipe ideas & quick reorder links.</p>
+        <div class="input-row">
+          <input type="text" id="expName" placeholder="Item name (e.g., Greek Yogurt)" />
+          <select id="expLoc">
+            <option value="Fridge">Fridge</option>
+            <option value="Pantry / Kitchen">Pantry / Kitchen</option>
+            <option value="Medicine / Home">Medicine / Home</option>
+          </select>
+          <input type="number" id="expDays" placeholder="Days left (e.g., 2)" min="0" />
+          <button class="btn btn-primary" onclick="addExpiryItem()">+ Add Item</button>
+        </div>
+      </div>
+      <div class="card" id="expiryList"></div>
+    </section>
+
+    <!-- 5. ROUTINES & CALM TIMER -->
+    <section id="sec-calm" class="section">
+      <div class="grid grid-2">
+        <div class="card" style="text-align:center;">
+          <h2>Box Breathing Timer (4-4-4-4)</h2>
+          <p class="muted">Calms stress and resets focus in 2 minutes.</p>
+          <div class="breath-circle" id="breathCircle">Ready</div>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            <button class="btn btn-primary" onclick="startBreathing()">Start</button>
+            <button class="btn btn-outline" onclick="stopBreathing()">Stop</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Daily Home Reset Checklist</h3>
+          <div id="routineList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. NOTIFICATIONS & OWNER SETUP -->
+    <section id="sec-settings" class="section">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>System Notification Settings (English)</h2>
+          <p class="muted">Real browser alerts for expiry, bills, salary & calm breaks.</p>
+          <div class="switch-row">
+            <span>Browser Notifications</span>
+            <button class="btn btn-soft" onclick="requestNotifPermission()" id="notifPermBtn">Enable</button>
+          </div>
+          <div class="switch-row">
+            <span>2-Day Expiry Alerts</span>
+            <input type="checkbox" id="chkExpiry" checked style="width:auto;" />
+          </div>
+          <div class="switch-row">
+            <span>Bill & Extra Charge Alerts</span>
+            <input type="checkbox" id="chkBills" checked style="width:auto;" />
+          </div>
+          <div class="switch-row">
+            <span>Morning Calm Reminder (07:30 AM)</span>
+            <input type="checkbox" id="chkMorning" checked style="width:auto;" />
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-primary" onclick="sendTestNotification()">🔔 Send Test Notification (English)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Owner Setup Panel (No Code Editing)</h2>
+          <p class="muted">Paste your live Paddle Client Token & Affiliate IDs right here and click Save.</p>
+          <div style="margin:10px 0;">
+            <label class="muted">Paddle Client-Side Token</label>
+            <input type="text" id="cfgPaddleToken" placeholder="live_... or test_..." />
+          </div>
+          <div style="margin:10px 0;">
+            <label class="muted">Amazon Associates Tag</label>
+            <input type="text" id="cfgAmazonTag" placeholder="yourtag-20" />
+          </div>
+          <div style="margin:10px 0;">
+            <label class="muted">Instacart / DoorDash / Impact ID</label>
+            <input type="text" id="cfgFoodAff" placeholder="Optional affiliate tracking ID" />
+          </div>
+          <button class="btn btn-gold" onclick="saveOwnerConfig()">Save to Browser</button>
+          <div class="muted" style="margin-top:10px;">
+            Live Paddle Price IDs pre-wired:<br/>
+            Monthly: <code>pri_01mb0cv0kesn0d3t60d2s58fee</code><br/>
+            Yearly: <code>pri_01mb0cpe066r3jn0gb609wqv6q</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pricing Modal -->
+  <div class="modal-backdrop" id="pricingModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2>Upgrade to HomeCalm Pro</h2>
+        <button class="btn btn-outline" onclick="closePricing()" style="padding:4px 10px;">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:14px;">Secure global checkout powered by Paddle.</p>
+      <div class="grid" style="gap:10px;">
+        <div class="deal-card">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>Monthly Plan</strong>
+            <strong>$14.99 / mo</strong>
+          </div>
+          <div class="muted">Zero ads • Full Salary X-Ray • Unlimited Expiry Alerts</div>
+          <button class="btn btn-primary" onclick="startPaddleCheckout('pri_01mb0cv0kesn0d3t60d2s58fee')">Choose Monthly ($14.99)</button>
+        </div>
+        <div class="deal-card" style="border-color:var(--gold); background:var(--gold-soft);">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>Yearly Plan <span class="badge-pro">BEST VALUE</span></strong>
+            <strong>$149.99 / yr</strong>
+          </div>
+          <div class="muted">Save ~17% • Priority Deals & All Pro Features</div>
+          <button class="btn btn-gold" onclick="startPaddleCheckout('pri_01mb0cpe066r3jn0gb609wqv6q')">Choose Yearly ($149.99)</button>
+        </div>
+      </div>
+      <div style="margin-top:12px; text-align:center;">
+        <button class="btn btn-soft" onclick="activateDemoPro()">Preview Pro Mode (Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PADDLE_CONFIG = {
+      monthlyPriceId: 'pri_01mb0cv0kesn0d3t60d2s58fee',
+      yearlyPriceId: 'pri_01mb0cpe066r3jn0gb609wqv6q',
+      clientToken: localStorage.getItem('hc_paddle_token') || ''
+    };
+
+    const DEALS = [
+      { id: 1, title: 'Amazon Fresh — Organic Fruits & Daily Grocery', cat: 'Grocery', store: 'Amazon Fresh', price: '$34.00', market: '$42.00', save: 8, etaMins: 45, rating: 4.9, coupon: 'FRESH10', url: 'https://www.amazon.com/alm/storefront?almBrandId=QW1hem9uIEZyZXNo', type: 'amazon' },
+      { id: 2, title: 'DoorDash — Healthy Meals & Fast Food', cat: 'Food Delivery', store: 'DoorDash', price: '$18.50', market: '$25.00', save: 6.5, etaMins: 22, rating: 4.8, coupon: 'FASTSAVE', url: 'https://www.doordash.com/', type: 'food' },
+      { id: 3, title: 'Instacart — Whole Foods Market Express', cat: 'Organic', store: 'Instacart', price: '$49.00', market: '$61.00', save: 12, etaMins: 35, rating: 4.9, coupon: 'CALM15', url: 'https://www.instacart.com/', type: 'food' },
+      { id: 4, title: 'Walmart — Energy-Saver AC & Home Appliances', cat: 'Appliances', store: 'Walmart', price: '$379.00', market: '$420.00', save: 41, etaMins: 1440, rating: 4.7, coupon: 'HOME40', url: 'https://www.walmart.com/', type: 'food' }
+    ];
+
+    let expiryItems = JSON.parse(localStorage.getItem('hc_expiry') || 'null') || [
+      { name: 'Organic Whole Milk', loc: 'Fridge', days: 2 },
+      { name: 'Greek Yogurt & Berries', loc: 'Fridge', days: 1 },
+      { name: 'Multivitamin Tablets', loc: 'Medicine / Home', days: 28 }
+    ];
+
+    let routines = JSON.parse(localStorage.getItem('hc_routines') || 'null') || [
+      { text: '10-min morning sunlight & hydration', done: true },
+      { text: 'Check fridge & pantry 2-day expiry alerts', done: true },
+      { text: 'Review daily spending & extra charges', done: false }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('sec-' + id).classList.add('active');
+      document.querySelector('.tab[data-tab="' + id + '"]').classList.add('active');
+    }
+
+    function playAudioTour() {
+      if (!('speechSynthesis' in window)) return showToast('Audio guide not supported in this browser.');
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(
+        'Welcome to HomeCalm! Track your verified salary, catch hidden extra charges, monitor pantry and fridge expiry two days early, and compare the fastest USA food and grocery deals with instant coupons.'
+      );
+      utter.lang = 'en-US'; utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+      showToast('▶ Playing 30s English Audio Tour...');
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('userNameInput').value.trim();
+      const phone = document.getElementById('userPhoneInput').value.trim();
+      if (!name) return showToast('Please enter your name.');
+      localStorage.setItem('hc_user', JSON.stringify({ name, phone }));
+      showToast('Profile saved for ' + name + '!');
+    }
+
+    function runSalaryXRay() {
+      const exp = Number(document.getElementById('salExpected').value || 0);
+      const act = Number(document.getElementById('salActual').value || 0);
+      const bills = Number(document.getElementById('salBills').value || 0);
+      const extra = Number(document.getElementById('salExtra').value || 0);
+      const diff = exp - act;
+      const net = act - bills - extra;
+      document.getElementById('kpiSavings').textContent = '$' + net.toLocaleString();
+      const el = document.getElementById('salaryAlertResult');
+      let html = '';
+      if (diff > 0) {
+        html += `<div class="alert-box">⚠️ Salary Discrepancy Alert: $${diff.toLocaleString()} less than expected hit your bank account.</div>`;
+      }
+      if (extra > act * 0.18) {
+        html += `<div class="alert-box">⚠️ Extra Charge Alert: Dining & extra charges ($${extra}) are high. Cutting 25% saves $${Math.round(extra * 0.25)}/mo.</div>`;
+      } else {
+        html += `<div class="ok-box">✅ Healthy Budget! Estimated Net Monthly Savings: $${net.toLocaleString()}</div>`;
+      }
+      el.innerHTML = html;
+      showToast('Salary X-Ray updated.');
+    }
+
+    function buildDealUrl(d) {
+      const amazonTag = localStorage.getItem('hc_amazon_tag') || '';
+      if (d.type === 'amazon' && amazonTag) {
+        return d.url + (d.url.includes('?') ? '&' : '?') + 'tag=' + encodeURIComponent(amazonTag);
+      }
+      return d.url;
+    }
+
+    function renderDeals(sortBy = 'fast') {
+      const sorted = [...DEALS].sort((a, b) => {
+        if (sortBy === 'rating') return b.rating - a.rating;
+        if (sortBy === 'savings') return b.save - a.save;
+        return a.etaMins - b.etaMins;
+      });
+      document.getElementById('dealsGrid').innerHTML = sorted.map(d => `
+        <div class="deal-card">
+          <div class="badges">
+            <span class="pill fast">⚡ ${d.etaMins < 120 ? d.etaMins + ' min' : 'Same/Next Day'}</span>
+            <span class="pill gold">⭐ ${d.rating}/5 Fresh & Tasty</span>
+            <span class="pill">Late-Delivery Credit Info</span>
+          </div>
+          <h3>${d.title}</h3>
+          <div class="muted">${d.store} • Market Avg: <s style="color:#888">${d.market}</s></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+            <strong style="font-size:1.25rem; color:var(--primary);">${d.price} <span style="font-size:0.78rem; color:var(--sage);">(Save $${d.save})</span></strong>
+            <button class="btn btn-soft" onclick="navigator.clipboard?.writeText('${d.coupon}'); showToast('Coupon ${d.coupon} copied!')">Code: ${d.coupon}</button>
+          </div>
+          <a class="btn btn-primary" style="justify-content:center; text-decoration:none;" href="${buildDealUrl(d)}" target="_blank" rel="noopener">Order Genuine Product →</a>
+        </div>
+      `).join('');
+    }
+
+    function renderExpiry() {
+      const soon = expiryItems.filter(i => i.days <= 2).length;
+      document.getElementById('kpiExpiryCount').textContent = soon;
+      document.getElementById('expiryList').innerHTML = expiryItems.map((i, idx) => `
+        <div class="item-row">
+          <div>
+            <strong>${i.name}</strong>
+            <div class="muted">${i.loc} • ${i.days <= 2 ? '⚠️ Use soon! Try a quick smoothie/stir-fry.' : 'Fresh'}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill ${i.days <= 2 ? 'gold' : ''}">${i.days}d left</span>
+            <button class="btn btn-outline" style="padding:4px 8px;" onclick="removeExpiry(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addExpiryItem() {
+      const name = document.getElementById('expName').value.trim();
+      const loc = document.getElementById('expLoc').value;
+      const days = Number(document.getElementById('expDays').value || 2);
+      if (!name) return showToast('Enter an item name.');
+      expiryItems.unshift({ name, loc, days });
+      localStorage.setItem('hc_expiry', JSON.stringify(expiryItems));
+      document.getElementById('expName').value = '';
+      renderExpiry();
+      showToast('Added to ' + loc + ' tracker!');
+    }
+
+    function removeExpiry(idx) {
+      expiryItems.splice(idx, 1);
+      localStorage.setItem('hc_expiry', JSON.stringify(expiryItems));
+      renderExpiry();
+    }
+
+    function renderRoutines() {
+      const doneCount = routines.filter(r => r.done).length;
+      document.getElementById('kpiCalm').textContent = Math.round((doneCount / routines.length) * 100) + '%';
+      document.getElementById('routineList').innerHTML = routines.map((r, i) => `
+        <div class="item-row">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleRoutine(${i})" style="width:auto;" />
+            <span style="${r.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${r.text}</span>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function toggleRoutine(i) {
+      routines[i].done = !routines[i].done;
+      localStorage.setItem('hc_routines', JSON.stringify(routines));
+      renderRoutines();
+    }
+
+    let breathTimer = null;
+    function startBreathing() {
+      stopBreathing();
+      const phases = ['Inhale 4s', 'Hold 4s', 'Exhale 4s', 'Hold 4s'];
+      let step = 0;
+      const circle = document.getElementById('breathCircle');
+      const tick = () => {
+        circle.textContent = phases[step % 4];
+        circle.classList.toggle('expand', step % 4 === 0 || step % 4 === 1);
+        step++;
+      };
+      tick();
+      breathTimer = setInterval(tick, 4000);
+    }
+    function stopBreathing() {
+      if (breathTimer) clearInterval(breathTimer);
+      const circle = document.getElementById('breathCircle');
+      circle.textContent = 'Ready';
+      circle.classList.remove('expand');
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) return showToast('Browser does not support notifications.');
+      Notification.requestPermission().then(p => {
+        document.getElementById('notifPermBtn').textContent = p === 'granted' ? 'Granted ✓' : p;
+        showToast('Notification permission: ' + p);
+      });
+    }
+
+    function sendTestNotification() {
+      const msg = 'HomeCalm Reminder: Organic Whole Milk expires in 2 days. Tap to view recipes & best deals.';
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('HomeCalm Alert', { body: msg });
+      }
+      showToast(msg);
+    }
+
+    function saveOwnerConfig() {
+      const tok = document.getElementById('cfgPaddleToken').value.trim();
+      const amz = document.getElementById('cfgAmazonTag').value.trim();
+      const food = document.getElementById('cfgFoodAff').value.trim();
+      localStorage.setItem('hc_paddle_token', tok);
+      localStorage.setItem('hc_amazon_tag', amz);
+      localStorage.setItem('hc_food_aff', food);
+      PADDLE_CONFIG.clientToken = tok;
+      renderDeals('fast');
+      showToast('Owner configuration saved locally!');
+    }
+
+    function openPricing() { document.getElementById('pricingModal').classList.add('open'); }
+    function closePricing() { document.getElementById('pricingModal').classList.remove('open'); }
+
+    function activateDemoPro() {
+      document.getElementById('proStatusBadge').textContent = 'PRO ✓';
+      document.getElementById('freeAdBanner').style.display = 'none';
+      closePricing();
+      showToast('Pro Mode (Demo) activated — ads hidden!');
+    }
+
+    function startPaddleCheckout(priceId) {
+      const token = PADDLE_CONFIG.clientToken;
+      if (!token) {
+        showToast('Add your Paddle Client Token in Settings → Owner Setup to launch live checkout.');
+        closePricing();
+        switchTab('settings');
+        return;
+      }
+      try {
+        Paddle.Initialize({ token });
+        Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
+      } catch (e) {
+        showToast('Paddle checkout error: check your Client Token.');
+      }
+    }
+
+    // Init
+    document.getElementById('cfgPaddleToken').value = localStorage.getItem('hc_paddle_token') || '';
+    document.getElementById('cfgAmazonTag').value = localStorage.getItem('hc_amazon_tag') || '';
+    document.getElementById('cfgFoodAff').value = localStorage.getItem('hc_food_aff') || '';
+    renderDeals('fast');
+    renderExpiry();
+    renderRoutines();
+  </script>
+</body>
+</html>
