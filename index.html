@@ -436,4 +436,246 @@
     };
 
     const DEALS = [
-      { id: 1, title: 'Amazon Fresh — Organic Fruits & Daily Grocery', cat: 'Grocery', store: 'Amazon F
+      { id: 1, title: 'Amazon Fresh — Organic Fruits & Daily Grocery', cat: 'Grocery', store: 'Amazon Fresh', price: '$34.00', market: '$42.00', save: 8, etaMins: 45, rating: 4.9, coupon: 'FRESH10', url: 'https://www.amazon.com/alm/storefront?almBrandId=QW1hem9uIEZyZXNo', type: 'amazon' },
+      { id: 2, title: 'DoorDash — Healthy Meals & Fast Food', cat: 'Food Delivery', store: 'DoorDash', price: '$18.50', market: '$25.00', save: 6.5, etaMins: 22, rating: 4.8, coupon: 'FASTSAVE', url: 'https://www.doordash.com/', type: 'food' },
+      { id: 3, title: 'Instacart — Whole Foods Market Express', cat: 'Organic', store: 'Instacart', price: '$49.00', market: '$61.00', save: 12, etaMins: 35, rating: 4.9, coupon: 'CALM15', url: 'https://www.instacart.com/', type: 'food' },
+      { id: 4, title: 'Walmart — Energy-Saver AC & Home Appliances', cat: 'Appliances', store: 'Walmart', price: '$379.00', market: '$420.00', save: 41, etaMins: 1440, rating: 4.7, coupon: 'HOME40', url: 'https://www.walmart.com/', type: 'food' }
+    ];
+
+    let expiryItems = JSON.parse(localStorage.getItem('hc_expiry') || 'null') || [
+      { name: 'Organic Whole Milk', loc: 'Fridge', days: 2 },
+      { name: 'Greek Yogurt & Berries', loc: 'Fridge', days: 1 },
+      { name: 'Multivitamin Tablets', loc: 'Medicine / Home', days: 28 }
+    ];
+
+    let routines = JSON.parse(localStorage.getItem('hc_routines') || 'null') || [
+      { text: '10-min morning sunlight & hydration', done: true },
+      { text: 'Check fridge & pantry 2-day expiry alerts', done: true },
+      { text: 'Review daily spending & extra charges', done: false }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('sec-' + id).classList.add('active');
+      document.querySelector('.tab[data-tab="' + id + '"]').classList.add('active');
+    }
+
+    function playAudioTour() {
+      if (!('speechSynthesis' in window)) return showToast('Audio guide not supported in this browser.');
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(
+        'Welcome to HomeCalm! Track your verified salary, catch hidden extra charges, monitor pantry and fridge expiry two days early, and compare the fastest USA food and grocery deals with instant coupons.'
+      );
+      utter.lang = 'en-US'; utter.rate = 0.96;
+      window.speechSynthesis.speak(utter);
+      showToast('▶ Playing 30s English Audio Tour...');
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('userNameInput').value.trim();
+      const phone = document.getElementById('userPhoneInput').value.trim();
+      if (!name) return showToast('Please enter your name.');
+      localStorage.setItem('hc_user', JSON.stringify({ name, phone }));
+      showToast('Profile saved for ' + name + '!');
+    }
+
+    function runSalaryXRay() {
+      const exp = Number(document.getElementById('salExpected').value || 0);
+      const act = Number(document.getElementById('salActual').value || 0);
+      const bills = Number(document.getElementById('salBills').value || 0);
+      const extra = Number(document.getElementById('salExtra').value || 0);
+      const diff = exp - act;
+      const net = act - bills - extra;
+      document.getElementById('kpiSavings').textContent = '$' + net.toLocaleString();
+      const el = document.getElementById('salaryAlertResult');
+      let html = '';
+      if (diff > 0) {
+        html += `<div class="alert-box">⚠️ Salary Discrepancy Alert: $${diff.toLocaleString()} less than expected hit your bank account.</div>`;
+      }
+      if (extra > act * 0.18) {
+        html += `<div class="alert-box">⚠️ Extra Charge Alert: Dining & extra charges ($${extra}) are high. Cutting 25% saves $${Math.round(extra * 0.25)}/mo.</div>`;
+      } else {
+        html += `<div class="ok-box">✅ Healthy Budget! Estimated Net Monthly Savings: $${net.toLocaleString()}</div>`;
+      }
+      el.innerHTML = html;
+      showToast('Salary X-Ray updated.');
+    }
+
+    function buildDealUrl(d) {
+      const amazonTag = localStorage.getItem('hc_amazon_tag') || '';
+      if (d.type === 'amazon' && amazonTag) {
+        return d.url + (d.url.includes('?') ? '&' : '?') + 'tag=' + encodeURIComponent(amazonTag);
+      }
+      return d.url;
+    }
+
+    function renderDeals(sortBy = 'fast') {
+      const sorted = [...DEALS].sort((a, b) => {
+        if (sortBy === 'rating') return b.rating - a.rating;
+        if (sortBy === 'savings') return b.save - a.save;
+        return a.etaMins - b.etaMins;
+      });
+      document.getElementById('dealsGrid').innerHTML = sorted.map(d => `
+        <div class="deal-card">
+          <div class="badges">
+            <span class="pill fast">⚡ ${d.etaMins < 120 ? d.etaMins + ' min' : 'Same/Next Day'}</span>
+            <span class="pill gold">⭐ ${d.rating}/5 Fresh & Tasty</span>
+            <span class="pill">Late-Delivery Credit Info</span>
+          </div>
+          <h3>${d.title}</h3>
+          <div class="muted">${d.store} • Market Avg: <s style="color:#888">${d.market}</s></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+            <strong style="font-size:1.25rem; color:var(--primary);">${d.price} <span style="font-size:0.78rem; color:var(--sage);">(Save $${d.save})</span></strong>
+            <button class="btn btn-soft" onclick="navigator.clipboard?.writeText('${d.coupon}'); showToast('Coupon ${d.coupon} copied!')">Code: ${d.coupon}</button>
+          </div>
+          <a class="btn btn-primary" style="justify-content:center; text-decoration:none;" href="${buildDealUrl(d)}" target="_blank" rel="noopener">Order Genuine Product →</a>
+        </div>
+      `).join('');
+    }
+
+    function renderExpiry() {
+      const soon = expiryItems.filter(i => i.days <= 2).length;
+      document.getElementById('kpiExpiryCount').textContent = soon;
+      document.getElementById('expiryList').innerHTML = expiryItems.map((i, idx) => `
+        <div class="item-row">
+          <div>
+            <strong>${i.name}</strong>
+            <div class="muted">${i.loc} • ${i.days <= 2 ? '⚠️ Use soon! Try a quick smoothie/stir-fry.' : 'Fresh'}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill ${i.days <= 2 ? 'gold' : ''}">${i.days}d left</span>
+            <button class="btn btn-outline" style="padding:4px 8px;" onclick="removeExpiry(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addExpiryItem() {
+      const name = document.getElementById('expName').value.trim();
+      const loc = document.getElementById('expLoc').value;
+      const days = Number(document.getElementById('expDays').value || 2);
+      if (!name) return showToast('Enter an item name.');
+      expiryItems.unshift({ name, loc, days });
+      localStorage.setItem('hc_expiry', JSON.stringify(expiryItems));
+      document.getElementById('expName').value = '';
+      renderExpiry();
+      showToast('Added to ' + loc + ' tracker!');
+    }
+
+    function removeExpiry(idx) {
+      expiryItems.splice(idx, 1);
+      localStorage.setItem('hc_expiry', JSON.stringify(expiryItems));
+      renderExpiry();
+    }
+
+    function renderRoutines() {
+      const doneCount = routines.filter(r => r.done).length;
+      document.getElementById('kpiCalm').textContent = Math.round((doneCount / routines.length) * 100) + '%';
+      document.getElementById('routineList').innerHTML = routines.map((r, i) => `
+        <div class="item-row">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleRoutine(${i})" style="width:auto;" />
+            <span style="${r.done ? 'text-decoration:line-through; color:var(--muted);' : ''}">${r.text}</span>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    function toggleRoutine(i) {
+      routines[i].done = !routines[i].done;
+      localStorage.setItem('hc_routines', JSON.stringify(routines));
+      renderRoutines();
+    }
+
+    let breathTimer = null;
+    function startBreathing() {
+      stopBreathing();
+      const phases = ['Inhale 4s', 'Hold 4s', 'Exhale 4s', 'Hold 4s'];
+      let step = 0;
+      const circle = document.getElementById('breathCircle');
+      const tick = () => {
+        circle.textContent = phases[step % 4];
+        circle.classList.toggle('expand', step % 4 === 0 || step % 4 === 1);
+        step++;
+      };
+      tick();
+      breathTimer = setInterval(tick, 4000);
+    }
+    function stopBreathing() {
+      if (breathTimer) clearInterval(breathTimer);
+      const circle = document.getElementById('breathCircle');
+      circle.textContent = 'Ready';
+      circle.classList.remove('expand');
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) return showToast('Browser does not support notifications.');
+      Notification.requestPermission().then(p => {
+        document.getElementById('notifPermBtn').textContent = p === 'granted' ? 'Granted ✓' : p;
+        showToast('Notification permission: ' + p);
+      });
+    }
+
+    function sendTestNotification() {
+      const msg = 'HomeCalm Reminder: Organic Whole Milk expires in 2 days. Tap to view recipes & best deals.';
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('HomeCalm Alert', { body: msg });
+      }
+      showToast(msg);
+    }
+
+    function saveOwnerConfig() {
+      const tok = document.getElementById('cfgPaddleToken').value.trim();
+      const amz = document.getElementById('cfgAmazonTag').value.trim();
+      const food = document.getElementById('cfgFoodAff').value.trim();
+      localStorage.setItem('hc_paddle_token', tok);
+      localStorage.setItem('hc_amazon_tag', amz);
+      localStorage.setItem('hc_food_aff', food);
+      PADDLE_CONFIG.clientToken = tok;
+      renderDeals('fast');
+      showToast('Owner configuration saved locally!');
+    }
+
+    function openPricing() { document.getElementById('pricingModal').classList.add('open'); }
+    function closePricing() { document.getElementById('pricingModal').classList.remove('open'); }
+
+    function activateDemoPro() {
+      document.getElementById('proStatusBadge').textContent = 'PRO ✓';
+      document.getElementById('freeAdBanner').style.display = 'none';
+      closePricing();
+      showToast('Pro Mode (Demo) activated — ads hidden!');
+    }
+
+    function startPaddleCheckout(priceId) {
+      const token = PADDLE_CONFIG.clientToken;
+      if (!token) {
+        showToast('Add your Paddle Client Token in Settings → Owner Setup to launch live checkout.');
+        closePricing();
+        switchTab('settings');
+        return;
+      }
+      try {
+        Paddle.Initialize({ token });
+        Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
+      } catch (e) {
+        showToast('Paddle checkout error: check your Client Token.');
+      }
+    }
+
+    // Init
+    document.getElementById('cfgPaddleToken').value = localStorage.getItem('hc_paddle_token') || '';
+    document.getElementById('cfgAmazonTag').value = localStorage.getItem('hc_amazon_tag') || '';
+    document.getElementById('cfgFoodAff').value = localStorage.getItem('hc_food_aff') || '';
+    renderDeals('fast');
+    renderExpiry();
+    renderRoutines();
+  </script>
+</body>
+</html>
