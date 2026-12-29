@@ -234,10 +234,66 @@
         </div>
       </div>
 
-      <div class="ad-box" id="freeAdBanner">
-        <span><strong>Sponsored:</strong> Compare top-rated USA grocery & meal delivery deals inside the Deals tab.</span>
-        <button class="btn btn-outline" onclick="openPricing()" style="padding:5px 10px; font-size:0.76rem;">Remove Ads</button>
-      </div>
+      <!-- HomeCalm Real Adsterra Ads (Only for Free Users) -->
+<style>
+  .hc-ad-wrapper {
+    margin-top: 16px; padding: 10px; text-align: center;
+    background: #FBF9F2; border: 1px dashed #D3CBB8; border-radius: 12px;
+    overflow: hidden;
+  }
+  .hc-ad-label {
+    font-size: 0.7rem; color: #5C6B66; font-weight: 600; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .hc-ad-mobile { display: block; margin: 0 auto; }
+  .hc-ad-desktop { display: none; margin: 0 auto; }
+  @media (min-width: 768px) {
+    .hc-ad-mobile { display: none; }
+    .hc-ad-desktop { display: block; }
+  }
+</style>
+
+<div class="hc-ad-wrapper" id="freeAdBanner">
+  <div class="hc-ad-label">
+    <span>Sponsored Ad</span>
+    <button class="btn btn-outline" onclick="openPricing()" style="padding:3px 8px; font-size:0.7rem;">Remove Ads (Pro)</button>
+  </div>
+
+  <!-- Mobile 320x50 Banner -->
+  <div class="hc-ad-mobile">
+    <script>
+      atOptions = {
+        'key' : '828c92910ddc966445f40852ddb63731',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/828c92910ddc966445f40852ddb63731"></script>
+  </div>
+
+  <!-- Desktop 728x90 Banner -->
+  <div class="hc-ad-desktop">
+    <script>
+      atOptions = {
+        'key' : '7efdbd5303fef1df80eb48c3a983dac5',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/7efdbd5303fef1df80eb48c3a983dac5"></script>
+  </div>
+
+  <!-- Native Banner -->
+  <div style="margin-top:10px;">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/61a06a8d15237f07d64822f68bfa09ac"></script>
+    <div id="container-61a06a8d15237f07d64822f68bfa09ac"></div>
+  </div>
+</div>
+
     </section>
 
     <!-- 2. SALARY X-RAY & BILLS -->
